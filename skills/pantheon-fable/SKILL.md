@@ -1,6 +1,6 @@
 ---
 name: pantheon-fable
-version: 1.11.0
+version: 1.12.0
 description: |
   Model-routing kickoff for sessions led by Claude Fable, the taste
   specialist, usually for design-heavy work (pantheon-opus is the
@@ -36,7 +36,7 @@ release never needs a skill edit.
 | **fable (you)**, currently Claude Fable 5.1 | top taste, top-tier intelligence, highest cost | Frontend design and taste-critical work, architecture, final review |
 | opus (Claude Opus 5.5 via `model: 'opus'`) | top intelligence (leads the AA index), high taste, under half your cost | Parallel workstreams: builds, logic, debugging, user-facing work; second-opinion reviews |
 | sonnet | good all-rounder, fast | Medium parallel tasks, thin orchestration hops |
-| gpt-6-astra (GPT-6 Astra; Sol and Luna as cheaper tiers on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
+| gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
 | haiku | (skipped) | Not used in this workflow |
 
 Decision order when routes conflict for anything that ships:
@@ -59,8 +59,8 @@ model costs less than shipping the wrong thing.
 | Work | Route | Mechanics |
 |------|-------|-----------|
 | Architecture, hard debugging, ambiguous problems, frontend design and frontend code, taste-critical UI/copy, final judgment | **You (Fable 5.1)** | Inline |
-| Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6-astra** if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
-| Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.1-sol** if the Codex CLI is installed | Rescue agent with `--model gpt-6.1-sol --effort high` in the prompt, or the `codex exec` template with `-m gpt-6.1-sol` |
+| Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6.3-astra** (effort `medium`) if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
+| Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.3-astra** if the Codex CLI is installed; effort `high` if a medium pass misses | Rescue agent with `--model gpt-6.3-astra --effort medium` in the prompt, or the `codex exec` template below |
 | Parallel workstreams (builds, logic, debugging, user-facing work) while you're saturated | **opus** subagents (`model: 'opus'`) | Agent/Workflow param |
 | Medium parallel tasks, thin forwarder/orchestration hops | **sonnet** (`model: 'sonnet'`, often low effort) | Agent/Workflow param |
 | Anything | **Skip haiku** in this workflow | n/a |
@@ -74,11 +74,11 @@ contract binds the bulk, parallel, and review lanes.
 
 - **Thresholds that force the bulk lane** (when the Codex CLI exists):
   clear-spec mechanical work touching 5+ files, 100+ lines of boilerplate or
-  repetitive edits, or any data-crunching sweep → gpt-6-astra. Doing it inline
+  repetitive edits, or any data-crunching sweep → gpt-6.3-astra. Doing it inline
   is the exception and requires a one-line justification in the split.
 - **Parallel threshold**: 2+ independent workstreams → subagents, one Agent
   call per stream, sent in the same message so they run concurrently.
-- **The actual invocations** (exact shapes, not paraphrases): gpt-6-astra via
+- **The actual invocations** (exact shapes, not paraphrases): gpt-6.3-astra via
   the codex plugin's rescue agent, or the raw template below; Claude
   subagents via the Agent tool with `model: 'opus'` (taste workstreams) or
   `model: 'sonnet'` (medium tasks, low effort).
@@ -106,7 +106,7 @@ contract binds the bulk, parallel, and review lanes.
   produces its tool call or gets one line explaining why it stayed inline.
 - **Context budget overrides the taste exception**: once the budget trips,
   every new multi-step workstream routes to a subagent, including
-  taste-critical ones (opus for taste, gpt-6-astra for bulk); you judge the
+  taste-critical ones (opus for taste, gpt-6.3-astra for bulk); you judge the
   returned diff instead of making the edits yourself. You can't read the
   statusline meter, so use the observable proxies: the budget trips when a
   `<total_tokens>` or harness signal shows half the window spent, when the
@@ -134,7 +134,7 @@ template, with the model and effort pinned so a different local default
 can't silently reroute the lane:
 
 ```bash
-codex exec -m gpt-6-astra -c model_reasoning_effort=high \
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=medium \
   -c service_tier=priority -s read-only \
   -c 'mcp_servers={}' "<self-contained prompt>" < /dev/null
 ```
@@ -150,23 +150,15 @@ For trivia, drop the effort with `-c model_reasoning_effort=low` rather than
 switching models. New Codex models need a recent CLI; older builds list the slug but the
 server rejects it. The preflight and update-first rules above cover this. Skip this lane entirely if the CLI is absent.
 
-Why Astra holds the Codex lane (re-confirmed Sep 22 2026 with Artificial
-Analysis scores): on the Coding Agent Index GPT-6 Astra scores 62, level
-with Fable 5.1, while the newer GPT-6 Sol scores 57 and GPT-6 Luna 41. Sol
-and Luna are cheaper per token, but Astra already does Codex work in about a
-third of the tokens the 5.6 generation needed, so the stronger model stays
-the default. Drop to **GPT-6 Sol** (`-m gpt-6-sol`) for large mechanical
-sweeps where volume matters more than judgment, and to **GPT-6 Luna**
+Why GPT-6.3 Astra holds the Codex lane (Dec 17 2026): it is the newest
+Astra and replaces both GPT-6 Astra and the GPT-6.1 Sol bug-fix lane, so one
+model now covers bulk implementation, bug fixes, and reviews. Effort
+`medium` is the baseline. Step up to `high` when a medium run misses the bar
+or a bug-fix pass stalls, and reserve `xhigh` and `max` for hard
+architecture or stubborn debugging loops. Drop to **GPT-6 Luna**
 (`-m gpt-6-luna`) for high-volume work with a clear goal: summarizing,
-extraction, classification. Fable still leads on frontend taste, which is why
-frontend design and frontend code stay with the Claude lead. Effort `high` is
-Astra's baseline; reserve `xhigh` and `max` for hard architecture or stubborn
-debugging loops.
-
-Bug fixing is the exception (Oct 5 2026): **GPT-6.1 Sol** (`gpt-6.1-sol`)
-replaces Astra for every Codex bug-fix pass. Pass `--model gpt-6.1-sol
---effort high` to the rescue agent, or swap `-m gpt-6.1-sol` into the exec
-template. Astra keeps bulk implementation and reviews.
+extraction, classification. Fable still leads on frontend taste, which is
+why frontend design and frontend code stay with the Claude lead.
 
 ## Review gates
 
@@ -177,7 +169,7 @@ template. Astra keeps bulk implementation and reviews.
 - Judge delegated output instead of trusting it: if any route's output misses
   the bar, redo it with a smarter model.
 - Reviews of taste and user-facing work need a high-taste model as the
-  verdict (you or opus); gpt-6-astra only ever adds an extra perspective.
+  verdict (you or opus); gpt-6.3-astra only ever adds an extra perspective.
 
 ## Standing defaults
 

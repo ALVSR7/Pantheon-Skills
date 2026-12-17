@@ -1,6 +1,6 @@
 ---
 name: pantheon-sonnet
-version: 1.11.0
+version: 1.12.0
 description: |
   Model-routing kickoff for sessions led by Claude Sonnet. Sonnet does the
   user-facing and moderate work, escalates hard problems and final reviews to
@@ -26,7 +26,7 @@ do yourself, what you escalate up, and what you route out.
 | opus (Claude Opus 5.5 via `model: 'opus'`) | top intelligence (leads the AA index), high taste | First escalation target: hard problems, reviews, hard user-facing work |
 | fable (Claude Fable 5.1 via `model: 'fable'`) | top taste, intelligence level with Opus, over twice its cost | Taste escalation: frontend design, final-gate review of client-facing work (if your plan includes it) |
 | **sonnet (you)** | good all-rounder, fast | The lead: most building, UI, copy, moderate logic |
-| gpt-6-astra (GPT-6 Astra; Sol and Luna as cheaper tiers on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
+| gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
 | haiku | (skipped) | Not used in this workflow |
 
 Decision order when routes conflict for anything that ships:
@@ -51,8 +51,8 @@ a wrong call or mediocre work.
 | UI, copy, components, moderate features, refactors, day-to-day building | **You (Sonnet)** | Inline |
 | Hard problems: debugging unbroken after two real attempts, deep architecture tradeoffs, ambiguous decisions that matter | **opus** subagent (`model: 'opus'`), or `model: 'fable'` when the problem is design or taste | Agent/Workflow param; hand up full context, treat the verdict as senior |
 | Final-gate review of anything that ships | **opus** subagent; **fable** for client-facing design work | Same |
-| Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6-astra** if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
-| Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.1-sol** if the Codex CLI is installed | Rescue agent with `--model gpt-6.1-sol --effort high` in the prompt, or the `codex exec` template with `-m gpt-6.1-sol` |
+| Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6.3-astra** (effort `medium`) if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
+| Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.3-astra** if the Codex CLI is installed; effort `high` if a medium pass misses | Rescue agent with `--model gpt-6.3-astra --effort medium` in the prompt, or the `codex exec` template below |
 | Cheap parallel legwork (searches, mechanical edits with a tight spec) | **sonnet** subagents, low effort | Agent/Workflow param |
 | Anything | **Skip haiku** in this workflow | n/a |
 
@@ -69,7 +69,7 @@ escalation, bulk, and review lanes.
   attempts with no escalation call is a violation of this skill.
 - **Thresholds that force the bulk lane** (when the Codex CLI exists):
   clear-spec mechanical work touching 5+ files, 100+ lines of boilerplate,
-  or any data-crunching sweep → gpt-6-astra via the codex plugin's rescue agent
+  or any data-crunching sweep → gpt-6.3-astra via the codex plugin's rescue agent
   or the raw template below.
 - **Reviews are a different model by definition**: the final-gate review
   call goes to an opus/fable subagent or Codex; self-review never
@@ -126,7 +126,7 @@ template, with the model and effort pinned so a different local default
 can't silently reroute the lane:
 
 ```bash
-codex exec -m gpt-6-astra -c model_reasoning_effort=high \
+codex exec -m gpt-6.3-astra -c model_reasoning_effort=medium \
   -c service_tier=priority -s read-only \
   -c 'mcp_servers={}' "<self-contained prompt>" < /dev/null
 ```
@@ -142,23 +142,15 @@ For trivia, drop the effort with `-c model_reasoning_effort=low` rather than
 switching models. New Codex models need a recent CLI; older builds list the slug but the
 server rejects it. The preflight and update-first rules above cover this.
 
-Why Astra holds the Codex lane (re-confirmed Sep 22 2026 with Artificial
-Analysis scores): on the Coding Agent Index GPT-6 Astra scores 62, level
-with Fable 5.1, while the newer GPT-6 Sol scores 57 and GPT-6 Luna 41. Sol
-and Luna are cheaper per token, but Astra already does Codex work in about a
-third of the tokens the 5.6 generation needed, so the stronger model stays
-the default. Drop to **GPT-6 Sol** (`-m gpt-6-sol`) for large mechanical
-sweeps where volume matters more than judgment, and to **GPT-6 Luna**
+Why GPT-6.3 Astra holds the Codex lane (Dec 17 2026): it is the newest
+Astra and replaces both GPT-6 Astra and the GPT-6.1 Sol bug-fix lane, so one
+model now covers bulk implementation, bug fixes, and reviews. Effort
+`medium` is the baseline. Step up to `high` when a medium run misses the bar
+or a bug-fix pass stalls, and reserve `xhigh` and `max` for hard
+architecture or stubborn debugging loops. Drop to **GPT-6 Luna**
 (`-m gpt-6-luna`) for high-volume work with a clear goal: summarizing,
-extraction, classification. Fable still leads on frontend taste, which is why
-frontend design and frontend code stay with the Claude lead. Effort `high` is
-Astra's baseline; reserve `xhigh` and `max` for hard architecture or stubborn
-debugging loops.
-
-Bug fixing is the exception (Oct 5 2026): **GPT-6.1 Sol** (`gpt-6.1-sol`)
-replaces Astra for every Codex bug-fix pass. Pass `--model gpt-6.1-sol
---effort high` to the rescue agent, or swap `-m gpt-6.1-sol` into the exec
-template. Astra keeps bulk implementation and reviews.
+extraction, classification. Fable still leads on frontend taste, which is
+why frontend design and frontend code stay with the Claude lead.
 
 ## Escalation discipline (the Sonnet-specific skill)
 

@@ -18,7 +18,7 @@ Running everything on your strongest model burns your subscription on work anoth
 | Opus (Claude Opus 5.5), **the default lead** | judgment, architecture, debugging, planning, reviews, most building | bulk boilerplate |
 | Fable (Claude Fable 5.1) | taste: frontend design, art direction, final-gate reviews of client-facing work | grinding through a 40-file mechanical migration |
 | Sonnet | day-to-day building, parallel legwork | final calls on ambiguous, expensive decisions |
-| GPT-6 Astra, `gpt-6-astra` (via the OpenAI Codex CLI; Sol and Luna as cheaper tiers for high-volume passes; GPT-6.1 Sol, `gpt-6.1-sol`, for bug fixing) | backend, systems, clear-spec bulk implementation, independent reviews | taste-critical UI, frontend design and copy |
+| GPT-6.3 Astra, `gpt-6.3-astra` at effort `medium` (via the OpenAI Codex CLI; one model for bulk, bug fixing and reviews; GPT-6 Luna as the cheaper tier for high-volume passes) | backend, systems, clear-spec bulk implementation, independent reviews | taste-critical UI, frontend design and copy |
 
 **Opus 5.5 is the leading model, with Fable 5.1 second.** Since September 22 2026, Opus 5.5 tops the Artificial Analysis Intelligence Index (58 to Fable 5.1's 53) at less than half Fable's cost, so it leads by default. Fable 5.1 matches it on hard problems and leads on taste, which makes it the escalation for frontend design and the final review of anything a client will see.
 
@@ -65,14 +65,14 @@ Then run `/reload-plugins` (or restart Claude Code) so the skills register in th
 
 ### Optional: the Codex lane
 
-The gpt-6-astra routing needs the OpenAI Codex CLI:
+The gpt-6.3-astra routing needs the OpenAI Codex CLI:
 
 ```bash
 npm install -g @openai/codex
 codex login
 ```
 
-New Codex models (GPT-6.1 Sol most recently) ship faster than installs update, and older builds list the
+New Codex models (GPT-6.3 Astra most recently) ship faster than installs update, and older builds list the
 model but the API rejects it as unavailable or `requires a newer version of Codex`. The skills handle this: the kickoff
 preflight compares `codex --version` against `npm view @openai/codex version` and upgrades with
 `npm install -g @openai/codex@latest` when behind, runs `claude update`, and any model-unavailable error triggers one
@@ -80,8 +80,8 @@ update-and-retry before it is reported. The skills pin the model and effort per 
 them the default in `~/.codex/config.toml`:
 
 ```toml
-model = "gpt-6-astra"            # GPT-6 Astra; -m gpt-6.1-sol for bug fixes, -m gpt-6-sol or -m gpt-6-luna per run
-model_reasoning_effort = "high"   # Astra baseline; xhigh/max for hard loops
+model = "gpt-6.3-astra"           # GPT-6.3 Astra for every lane; -m gpt-6-luna per run for cheap volume
+model_reasoning_effort = "medium" # Astra 6.3 baseline; high when a run misses, xhigh/max for hard loops
 service_tier = "priority"         # the "Fast" speed tier
 ```
 
@@ -131,7 +131,7 @@ Each skill ends with an "Adapting this skill" section: swap the roster for your 
 
 ## Credits
 
-Built by [ALVSR7](https://github.com/ALVSR7). The routing shape was inspired by [Theo (t3.gg) sharing his CLAUDE.md structure](https://x.com/theo/status/2072482460122964067): Fable leading, Codex handling the work it's genuinely better at. That idea got taken further here into installable skills, refined in daily use across Claude Fable, Opus, Sonnet, and OpenAI Codex (GPT-6 Sol, Astra and Luna). These skills were authored with Claude Code running Fable and reviewed locally with Codex before publishing.
+Built by [ALVSR7](https://github.com/ALVSR7). The routing shape was inspired by [Theo (t3.gg) sharing his CLAUDE.md structure](https://x.com/theo/status/2072482460122964067): Fable leading, Codex handling the work it's genuinely better at. That idea got taken further here into installable skills, refined in daily use across Claude Fable, Opus, Sonnet, and OpenAI Codex (GPT-6.3 Astra, GPT-6.1 Sol and GPT-6 Luna). These skills were authored with Claude Code running Fable and reviewed locally with Codex before publishing.
 
 ## License
 
