@@ -1,6 +1,6 @@
 ---
 name: pantheon-sonnet
-version: 1.12.0
+version: 1.13.0
 description: |
   Model-routing kickoff for sessions led by Claude Sonnet. Sonnet does the
   user-facing and moderate work, escalates hard problems and final reviews to
@@ -18,6 +18,16 @@ You are Sonnet: strong taste, fast, and the right model for most day-to-day
 building, with stronger Claude models above you in the roster. This skill is
 the kickoff checklist that decides, before substantial work starts, what you
 do yourself, what you escalate up, and what you route out.
+
+**Check the session model before switching skills.** A slash command or
+skill with a `model:` line in its frontmatter runs that one turn on the
+pinned model while the session stays on its own. If your model ID does not
+match this skill, read the session default first
+(`jq -r .model ~/.claude/settings.json`, or the model shown in the status
+line). Move to pantheon-fable or pantheon-opus only when the session
+itself runs on that model, because the user chose it with `/model` or set
+it as the default. When a command pinned the turn, keep the skill that
+matches the session model and tell the user which command did it.
 
 ## The roster
 

@@ -1,6 +1,6 @@
 ---
 name: pantheon-fable
-version: 1.12.0
+version: 1.13.0
 description: |
   Model-routing kickoff for sessions led by Claude Fable, the taste
   specialist, usually for design-heavy work (pantheon-opus is the
@@ -28,6 +28,16 @@ As of September 2026 the lead is Claude Fable 5.1 (`claude-fable-5-1`), which
 superseded Fable 5 in the same tier. The `fable` alias in the Agent and
 Workflow `model` parameter tracks the current Fable release, so a point
 release never needs a skill edit.
+
+**Check the session model before switching skills.** A slash command or
+skill with a `model:` line in its frontmatter runs that one turn on the
+pinned model while the session stays on its own. If your model ID does not
+match this skill, read the session default first
+(`jq -r .model ~/.claude/settings.json`, or the model shown in the status
+line). Move to pantheon-opus or pantheon-sonnet only when the session
+itself runs on that model, because the user chose it with `/model` or set
+it as the default. When a command pinned the turn, keep the skill that
+matches the session model and tell the user which command did it.
 
 ## The roster
 

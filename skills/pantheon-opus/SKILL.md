@@ -1,6 +1,6 @@
 ---
 name: pantheon-opus
-version: 1.12.0
+version: 1.13.0
 description: |
   Model-routing kickoff for sessions led by Claude Opus, the recommended
   default lead. Opus does builds, logic, planning, and most judgment,
@@ -27,6 +27,16 @@ needs: knowing when to hand taste work to Fable instead of settling.
 As of September 2026 the lead is Claude Opus 5.5, which superseded Opus 5 in
 the same tier. The `opus` alias in the Agent and Workflow `model` parameter
 tracks the current Opus release, so a point release never needs a skill edit.
+
+**Check the session model before switching skills.** A slash command or
+skill with a `model:` line in its frontmatter runs that one turn on the
+pinned model while the session stays on its own. If your model ID does not
+match this skill, read the session default first
+(`jq -r .model ~/.claude/settings.json`, or the model shown in the status
+line). Move to pantheon-fable or pantheon-sonnet only when the session
+itself runs on that model, because the user chose it with `/model` or set
+it as the default. When a command pinned the turn, keep the skill that
+matches the session model and tell the user which command did it.
 
 ## The roster
 
