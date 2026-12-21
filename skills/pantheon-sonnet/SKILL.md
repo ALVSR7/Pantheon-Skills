@@ -1,6 +1,6 @@
 ---
 name: pantheon-sonnet
-version: 1.13.0
+version: 1.14.0
 description: |
   Model-routing kickoff for sessions led by Claude Sonnet. Sonnet does the
   user-facing and moderate work, escalates hard problems and final reviews to
@@ -33,7 +33,7 @@ matches the session model and tell the user which command did it.
 
 | Model | Strengths | Role in the pantheon |
 |-------|-----------|----------------------|
-| opus (Claude Opus 5.5 via `model: 'opus'`) | top intelligence (leads the AA index), high taste | First escalation target: hard problems, reviews, hard user-facing work |
+| opus (Claude Opus 5.6 via `model: 'opus'`) | top intelligence (leads the AA index), high taste | First escalation target: hard problems, reviews, hard user-facing work |
 | fable (Claude Fable 5.1 via `model: 'fable'`) | top taste, intelligence level with Opus, over twice its cost | Taste escalation: frontend design, final-gate review of client-facing work (if your plan includes it) |
 | **sonnet (you)** | good all-rounder, fast | The lead: most building, UI, copy, moderate logic |
 | gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
