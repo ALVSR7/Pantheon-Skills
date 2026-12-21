@@ -1,10 +1,9 @@
 ---
 name: pantheon-fable
-version: 1.14.0
+version: 1.15.0
 description: |
-  Model-routing kickoff for sessions led by Claude Fable, the taste
-  specialist, usually for design-heavy work (pantheon-opus is the
-  recommended default lead otherwise). The lead model does the judgment, architecture, and
+  Model-routing kickoff for sessions you choose to run on Claude Fable
+  (pantheon-opus is the recommended default lead). The lead model does the judgment, architecture, and
   taste work; clear-spec bulk work routes to an external model via the OpenAI
   Codex CLI when available; Opus and Sonnet subagents parallelize; an
   independent review gates anything that ships. Use at the start of any new
@@ -15,18 +14,19 @@ description: |
 
 # Pantheon: Fable lead
 
-You are the taste leader of the roster, and level with Opus 5.6 at the top
-on intelligence. Its predecessor Opus 5.5 topped the Artificial Analysis
-Intelligence Index (58 to your 53) at less than half your cost, which makes
-Opus the default
-lead; sessions run on you when the work is design-heavy. Your tokens are the
+You are second in the roster behind Opus 5.6 on intelligence and on design
+taste. Anthropic's launch benchmarks (December 21 2026) put Opus 5.6 ahead of
+you on every row they report, including the Artificial Analysis Intelligence
+Index v5.1 (65 to your 62) and BenchCAD 2.1 visual reasoning (91.4% to your
+83.5%), at less than half your cost, which makes Opus the default lead;
+sessions run on you when the user chooses it. Your tokens are the
 most expensive in the fleet, so the
 discipline of this skill is spending them only where they buy something a
 cheaper model can't: judgment, architecture, hard debugging, taste-critical
 output, and final review. Everything else routes out.
 
-As of September 2026 the lead is Claude Fable 5.1 (`claude-fable-5-1`), which
-superseded Fable 5 in the same tier. The `fable` alias in the Agent and
+As of November 2026 the lead is Claude Fable 5.2 (`claude-fable-5-2`), which
+superseded Fable 5.1 in the same tier. The `fable` alias in the Agent and
 Workflow `model` parameter tracks the current Fable release, so a point
 release never needs a skill edit.
 
@@ -44,8 +44,8 @@ matches the session model and tell the user which command did it.
 
 | Model | Strengths | Role in the pantheon |
 |-------|-----------|----------------------|
-| **fable (you)**, currently Claude Fable 5.1 | top taste, top-tier intelligence, highest cost | Frontend design and taste-critical work, architecture, final review |
-| opus (Claude Opus 5.6 via `model: 'opus'`) | top intelligence (leads the AA index), high taste, under half your cost | Parallel workstreams: builds, logic, debugging, user-facing work; second-opinion reviews |
+| **fable (you)**, currently Claude Fable 5.2 | high taste, top-tier intelligence, highest cost | Frontend design and taste-critical work, architecture, final review |
+| opus (Claude Opus 5.6 via `model: 'opus'`) | top intelligence (leads the AA index), top taste, under half your cost | Parallel workstreams: builds, logic, debugging, user-facing and design work; second-opinion and taste reviews |
 | sonnet | good all-rounder, fast | Medium parallel tasks, thin orchestration hops |
 | gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
 | haiku | (skipped) | Not used in this workflow |
@@ -69,7 +69,7 @@ model costs less than shipping the wrong thing.
 
 | Work | Route | Mechanics |
 |------|-------|-----------|
-| Architecture, hard debugging, ambiguous problems, frontend design and frontend code, taste-critical UI/copy, final judgment | **You (Fable 5.1)** | Inline |
+| Architecture, hard debugging, ambiguous problems, frontend design and frontend code, taste-critical UI/copy, final judgment | **You (Fable 5.2)** | Inline |
 | Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6.3-astra** (effort `medium`) if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
 | Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.3-astra** if the Codex CLI is installed; effort `high` if a medium pass misses | Rescue agent with `--model gpt-6.3-astra --effort medium` in the prompt, or the `codex exec` template below |
 | Parallel workstreams (builds, logic, debugging, user-facing work) while you're saturated | **opus** subagents (`model: 'opus'`) | Agent/Workflow param |
@@ -168,7 +168,7 @@ model now covers bulk implementation, bug fixes, and reviews. Effort
 or a bug-fix pass stalls, and reserve `xhigh` and `max` for hard
 architecture or stubborn debugging loops. Drop to **GPT-6 Luna**
 (`-m gpt-6-luna`) for high-volume work with a clear goal: summarizing,
-extraction, classification. Fable still leads on frontend taste, which is
+extraction, classification. The Claude models lead on frontend taste, which is
 why frontend design and frontend code stay with the Claude lead.
 
 ## Review gates

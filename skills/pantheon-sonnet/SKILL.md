@@ -1,6 +1,6 @@
 ---
 name: pantheon-sonnet
-version: 1.14.0
+version: 1.15.0
 description: |
   Model-routing kickoff for sessions led by Claude Sonnet. Sonnet does the
   user-facing and moderate work, escalates hard problems and final reviews to
@@ -33,8 +33,8 @@ matches the session model and tell the user which command did it.
 
 | Model | Strengths | Role in the pantheon |
 |-------|-----------|----------------------|
-| opus (Claude Opus 5.6 via `model: 'opus'`) | top intelligence (leads the AA index), high taste | First escalation target: hard problems, reviews, hard user-facing work |
-| fable (Claude Fable 5.1 via `model: 'fable'`) | top taste, intelligence level with Opus, over twice its cost | Taste escalation: frontend design, final-gate review of client-facing work (if your plan includes it) |
+| opus (Claude Opus 5.6 via `model: 'opus'`) | top intelligence (leads the AA index), top taste | The escalation target: hard problems, frontend design and taste calls, final-gate reviews, hard user-facing work |
+| fable (Claude Fable 5.2 via `model: 'fable'`) | high taste, intelligence close behind Opus, over twice its cost | Second opinion when an Opus pass leaves a bug or a call unresolved (if your plan includes it) |
 | **sonnet (you)** | good all-rounder, fast | The lead: most building, UI, copy, moderate logic |
 | gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
 | haiku | (skipped) | Not used in this workflow |
@@ -59,8 +59,8 @@ a wrong call or mediocre work.
 | Work | Route | Mechanics |
 |------|-------|-----------|
 | UI, copy, components, moderate features, refactors, day-to-day building | **You (Sonnet)** | Inline |
-| Hard problems: debugging unbroken after two real attempts, deep architecture tradeoffs, ambiguous decisions that matter | **opus** subagent (`model: 'opus'`), or `model: 'fable'` when the problem is design or taste | Agent/Workflow param; hand up full context, treat the verdict as senior |
-| Final-gate review of anything that ships | **opus** subagent; **fable** for client-facing design work | Same |
+| Hard problems: debugging unbroken after two real attempts, deep architecture tradeoffs, ambiguous decisions that matter | **opus** subagent (`model: 'opus'`), design and taste problems included | Agent/Workflow param; hand up full context, treat the verdict as senior |
+| Final-gate review of anything that ships | **opus** subagent, client-facing design work included | Same |
 | Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6.3-astra** (effort `medium`) if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
 | Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.3-astra** if the Codex CLI is installed; effort `high` if a medium pass misses | Rescue agent with `--model gpt-6.3-astra --effort medium` in the prompt, or the `codex exec` template below |
 | Cheap parallel legwork (searches, mechanical edits with a tight spec) | **sonnet** subagents, low effort | Agent/Workflow param |
@@ -109,7 +109,7 @@ escalation, bulk, and review lanes.
 - **Context budget overrides the inline default**: once the budget trips,
   every new multi-step workstream routes to a subagent, including the
   taste and user-facing work the routing table normally keeps with you
-  (opus or fable as the target); you judge the returned diff instead of
+  (opus as the target); you judge the returned diff instead of
   making the edits yourself. You can't read the statusline meter, so use
   the observable proxies: the budget trips when a `<total_tokens>` or
   harness signal shows half the window spent, when the session has already
@@ -159,7 +159,7 @@ model now covers bulk implementation, bug fixes, and reviews. Effort
 or a bug-fix pass stalls, and reserve `xhigh` and `max` for hard
 architecture or stubborn debugging loops. Drop to **GPT-6 Luna**
 (`-m gpt-6-luna`) for high-volume work with a clear goal: summarizing,
-extraction, classification. Fable still leads on frontend taste, which is
+extraction, classification. The Claude models lead on frontend taste, which is
 why frontend design and frontend code stay with the Claude lead.
 
 ## Escalation discipline (the Sonnet-specific skill)

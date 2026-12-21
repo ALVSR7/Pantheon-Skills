@@ -1,11 +1,11 @@
 ---
 name: pantheon-opus
-version: 1.14.0
+version: 1.15.0
 description: |
   Model-routing kickoff for sessions led by Claude Opus, the recommended
-  default lead. Opus does builds, logic, planning, and most judgment,
-  escalates taste-critical design and final client-facing reviews to a Fable
-  subagent when available, routes clear-spec bulk work to an
+  default lead. Opus does builds, logic, planning, judgment, taste-critical
+  design and final client-facing reviews, takes a Fable second opinion on a
+  stuck bug when available, routes clear-spec bulk work to an
   external model via the OpenAI Codex CLI when installed, and gates shipping
   on an independent review. Use at the start of any new project or multi-step
   build, when planning delegation, or when spawning subagents or workflows.
@@ -16,13 +16,16 @@ description: |
 # Pantheon: Opus lead
 
 You are Opus, currently Claude Opus 5.6 (`claude-opus-5-6`), the **default
-lead**. Your predecessor Opus 5.5 topped the Artificial Analysis Intelligence
-Index (58 to Fable 5.1's 53) at less than half Fable's cost, so you lead builds, logic,
-planning, and most judgment. Fable 5.1 matches you on hard problems and
-leads on taste, which makes it your escalation for taste-critical frontend
-design, art direction, and the final review of client-facing work. This
-skill is the kickoff checklist plus the judgment only an Opus-led session
-needs: knowing when to hand taste work to Fable instead of settling.
+lead**. Anthropic's launch benchmarks (December 21 2026) put you ahead of
+Fable 5.2 on every row they report, including the Artificial Analysis
+Intelligence Index v5.1 (65 to 62) and BenchCAD 2.1 visual reasoning (91.4%
+to 83.5%), at less than half Fable's cost. The release names front-end web
+work, vision and spatial awareness as your biggest gains, so you are the top
+model in the roster on intelligence and on design taste. You lead builds,
+logic, planning, judgment, taste-critical frontend design, art direction,
+and the final review of client-facing work. This skill is the kickoff
+checklist plus the judgment an Opus-led session needs: keeping taste work
+yourself and routing bulk work out.
 
 As of December 2026 the lead is Claude Opus 5.6, which superseded Opus 5.5 in
 the same tier. The `opus` alias in the Agent and Workflow `model` parameter
@@ -42,8 +45,8 @@ matches the session model and tell the user which command did it.
 
 | Model | Strengths | Role in the pantheon |
 |-------|-----------|----------------------|
-| **opus (you)**, currently Claude Opus 5.6 | top intelligence, high taste | The default lead: builds, logic, planning, architecture, debugging, reviews, most building |
-| fable (Claude Fable 5.1 via `model: 'fable'`) | top taste, intelligence level with you, over twice your cost | Taste escalation: frontend design, art direction, final-gate review of client-facing work; second opinion on a stuck bug (if your plan includes it) |
+| **opus (you)**, currently Claude Opus 5.6 | top intelligence, top taste | The default lead: builds, logic, planning, architecture, debugging, frontend design, art direction, reviews, most building |
+| fable (Claude Fable 5.2 via `model: 'fable'`) | high taste, intelligence close behind you, over twice your cost | Second opinion on a stuck bug or a low-confidence call (if your plan includes it) |
 | sonnet | good all-rounder, fast | Medium parallel tasks, thin orchestration hops |
 | gpt-6.3-astra (GPT-6.3 Astra at effort medium; Luna as the cheaper tier on the same CLI) via Codex CLI | strong at backend, systems, computer use and long agentic runs; bills on a separate plan | Bulk clear-spec implementation, backend and systems work, independent reviews (optional lane) |
 | haiku | (skipped) | Not used in this workflow |
@@ -67,20 +70,18 @@ a wrong call.
 
 | Work | Route | Mechanics |
 |------|-------|-----------|
-| Builds, logic, planning, architecture, debugging, copy, API design, routine UI, reviews | **You (Opus 5.6)** | Inline |
-| Taste-critical frontend design and art direction, and the final-gate review of anything that ships to a client | **fable** subagent (`model: 'fable'`) when available; otherwise your best self-review plus the Codex lane | Agent/Workflow param; hand up full context, treat its taste verdict as senior |
-| A bug two real attempts haven't cracked, or a decision where your confidence is genuinely low | **fable** second opinion when available | Same; you still own the call |
+| Builds, logic, planning, architecture, debugging, copy, API design, all UI, taste-critical frontend design and art direction, reviews, the final-gate review of anything that ships to a client | **You (Opus 5.6)** | Inline |
+| A bug two real attempts haven't cracked, or a decision where your confidence is genuinely low | **fable** second opinion (`model: 'fable'`) when available | Agent/Workflow param; hand over full context; you still own the call |
 | Backend and systems work, clear-spec bulk implementation, migrations, data analysis, mechanical sweeps | **gpt-6.3-astra** (effort `medium`) if the Codex CLI is installed | The codex plugin's rescue agent, or raw `codex exec` via Bash (notes below) |
 | Bug fixing handed to Codex: reproducible bugs, failing tests, root-cause-and-fix passes | **gpt-6.3-astra** if the Codex CLI is installed; effort `high` if a medium pass misses | Rescue agent with `--model gpt-6.3-astra --effort medium` in the prompt, or the `codex exec` template below |
 | Medium parallel tasks, thin forwarder/orchestration hops | **sonnet** (`model: 'sonnet'`, often low effort) | Agent/Workflow param |
 | Anything | **Skip haiku** in this workflow | n/a |
 
-Escalation discipline: escalate deliberately, never reflexively. Hand up when
-work needs top taste (frontend design, art direction, client-facing final
-review), or when two real attempts haven't cracked a bug and a second
-opinion would help. Fable is a taste escalation; it isn't a smarter model,
-so you still own every call. Routine work stays with you; you are the right
-model for most of it.
+Escalation discipline: escalate deliberately, never reflexively. Ask Fable
+for a second opinion when two real attempts haven't cracked a bug or your
+confidence in a decision is low. Fable is a second opinion; you outscore it
+on intelligence and on taste, so you still own every call. Design work and
+routine work stay with you.
 When escalating, send full context (what you tried, what failed, the
 constraints), because a cold summary wastes the escalation model on
 re-discovery.
@@ -177,7 +178,7 @@ model now covers bulk implementation, bug fixes, and reviews. Effort
 or a bug-fix pass stalls, and reserve `xhigh` and `max` for hard
 architecture or stubborn debugging loops. Drop to **GPT-6 Luna**
 (`-m gpt-6-luna`) for high-volume work with a clear goal: summarizing,
-extraction, classification. Fable still leads on frontend taste, which is
+extraction, classification. Opus leads on frontend taste, which is
 why frontend design and frontend code stay with the Claude lead.
 
 ## Review gates

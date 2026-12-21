@@ -15,12 +15,12 @@ Running everything on your strongest model burns your subscription on work anoth
 
 | Model | Best at | Worst use of it |
 |-------|---------|-----------------|
-| Opus (Claude Opus 5.6), **the default lead** | judgment, architecture, debugging, planning, reviews, most building | bulk boilerplate |
-| Fable (Claude Fable 5.1) | taste: frontend design, art direction, final-gate reviews of client-facing work | grinding through a 40-file mechanical migration |
+| Opus (Claude Opus 5.6), **the default lead** | judgment, architecture, debugging, planning, reviews, most building, and taste: frontend design, art direction, final-gate reviews of client-facing work | bulk boilerplate |
+| Fable (Claude Fable 5.2) | a second opinion on a stuck bug or a hard call, and leading a session you choose to run on it | grinding through a 40-file mechanical migration |
 | Sonnet | day-to-day building, parallel legwork | final calls on ambiguous, expensive decisions |
 | GPT-6.3 Astra, `gpt-6.3-astra` at effort `medium` (via the OpenAI Codex CLI; one model for bulk, bug fixing and reviews; GPT-6 Luna as the cheaper tier for high-volume passes) | backend, systems, clear-spec bulk implementation, independent reviews | taste-critical UI, frontend design and copy |
 
-**Opus 5.6 is the leading model, with Fable 5.1 second.** Opus 5.6 replaced Opus 5.5 in December 2026. Opus 5.5 took the top of the Artificial Analysis Intelligence Index on September 22 2026 (58 to Fable 5.1's 53) at less than half Fable's cost, so Opus leads by default. Fable 5.1 matches it on hard problems and leads on taste, which makes it the escalation for frontend design and the final review of anything a client will see.
+**Opus 5.6 is the leading model on intelligence and on design taste, with Fable 5.2 second.** Opus 5.6 replaced Opus 5.5 on December 21 2026. Anthropic's launch benchmarks put it ahead of Fable 5.2 on every row it reports, including the Artificial Analysis Intelligence Index v5.1 (65 to 62), FrontierCode 2.0 (57.6% to 50.2%) and BenchCAD 2.1 visual reasoning (91.4% to 83.5%), at less than half Fable's cost. The release names front-end web work, vision and spatial awareness as its biggest gains, so frontend design and the final review of anything a client will see now stay with Opus. Fable 5.2 is a second opinion on a stuck bug or a hard call.
 
 The Codex lane is the big cost lever: Codex usage is metered against your ChatGPT plan or OpenAI API credits, so heavy implementation work moves off your Claude quota (Claude still spends orchestration and review tokens around it). It's a separate budget rather than a discount, and it buys something a same-model review can't: a genuinely independent second opinion from a different frontier model. If you want the bulk lane cheaper still, route it to a smaller Codex model like gpt-5.4-mini with `-m`.
 
@@ -34,11 +34,11 @@ Three rules hold the system together:
 
 Pick the one matching your session's model. Each knows about the others and tells the agent to switch if it detects a mismatch.
 
-- **`/pantheon-opus`** (recommended default): Opus leads builds, logic, planning, and most judgment; taste-critical design and final client-facing reviews escalate to a Fable subagent when available; bulk goes to Codex.
-- **`/pantheon-fable`**: for sessions you run on Fable, usually design-heavy work. The lead does judgment, architecture, and taste work itself; bulk goes to Codex; Opus and Sonnet subagents parallelize.
+- **`/pantheon-opus`** (recommended default): Opus leads builds, logic, planning, judgment, taste-critical design and final client-facing reviews; bulk goes to Codex; a Fable subagent gives a second opinion on a stuck bug when available.
+- **`/pantheon-fable`**: for sessions you choose to run on Fable. The lead does judgment, architecture, and taste work itself; bulk goes to Codex; Opus and Sonnet subagents parallelize.
 - **`/pantheon-sonnet`**: the lead does day-to-day building; hard problems and final reviews escalate to Opus or Fable; bulk goes to Codex. Includes the escalation discipline that makes a Sonnet-led setup work.
 
-The skills name models by family alias (`fable`, `opus`, `sonnet`), which is what the Agent and Workflow `model` parameter accepts. Each alias tracks the current release of its family (Claude Fable 5.1, Opus 5.6, and Sonnet 5 as of December 2026), so a point release needs no skill edit.
+The skills name models by family alias (`fable`, `opus`, `sonnet`), which is what the Agent and Workflow `model` parameter accepts. Each alias tracks the current release of its family (Claude Fable 5.2, Opus 5.6, and Sonnet 5 as of December 2026), so a point release needs no skill edit.
 
 Every skill degrades gracefully: without the Codex CLI the bulk lane is skipped. Without Fable on your plan, Sonnet-led sessions escalate to Opus, and Opus-led sessions fall back to self-review plus the Codex lane.
 
